@@ -38,9 +38,13 @@ func fleet(t *testing.T, vehicleExpiry string) (*Register, Carrier) {
 	_, err = r.DeclareVehicle(c.ID, "KA 01 AB 1234", "carrier", now)
 	must(t, err)
 	add := func(typ, number, extra string, plates []string, exp string) {
-		s, err := r.Submit(SubmitInput{CarrierID: c.ID, Type: typ, Number: number, Extra: extra, Plates: plates, Expiry: exp, By: "carrier"}, file(), now)
+		from := ""
+		if typ == "in-insurance" {
+			from = "2026-01-01"
+		}
+		s, err := r.Submit(SubmitInput{CarrierID: c.ID, Type: typ, Number: number, Extra: extra, Plates: plates, ValidFrom: from, Expiry: exp, By: "carrier"}, file(), now)
 		must(t, err)
-		_, err = r.Decide(DecideInput{SubmissionID: s.ID, Action: ActVerify, By: "Asha", Number: number, Extra: extra, Plates: plates, Expiry: exp}, now)
+		_, err = r.Decide(DecideInput{SubmissionID: s.ID, Action: ActVerify, By: "Asha", Number: number, Extra: extra, Plates: plates, ValidFrom: from, Expiry: exp}, now)
 		must(t, err)
 	}
 	add("in-pan", "AAZCS9478E", "", nil, "")
@@ -185,7 +189,7 @@ func TestRejectedAndRevokedNeverCount(t *testing.T) {
 
 func TestCorrectionSupersedes(t *testing.T) {
 	r, c := fleet(t, "2027-12-31")
-	d, err := r.Decide(DecideInput{SubmissionID: "S-0005", Action: ActVerify, By: "Ravi", Number: "POL-1", Plates: []string{"KA01AB1234"}, Expiry: "2027-01-11"}, now)
+	d, err := r.Decide(DecideInput{SubmissionID: "S-0005", Action: ActVerify, By: "Ravi", Number: "POL-1", Plates: []string{"KA01AB1234"}, ValidFrom: "2026-01-01", Expiry: "2027-01-11"}, now)
 	must(t, err)
 	if d.Corrects == "" {
 		t.Fatal("a second verification must name the one it corrects")
@@ -400,9 +404,13 @@ func TestPhilippineFranchiseOrProvisionalAuthority(t *testing.T) {
 	_, _ = r.DeclareVehicle(c.ID, "NBC 1234", "carrier", now)
 	p := []string{"NBC1234"}
 	ok := func(typ, num, extra string, plates []string, exp string) {
-		s, err := r.Submit(SubmitInput{CarrierID: c.ID, Type: typ, Number: num, Extra: extra, Plates: plates, Expiry: exp, By: "carrier"}, file(), now)
+		from := ""
+		if typ == "ph-insurance" {
+			from = "2026-09-01"
+		}
+		s, err := r.Submit(SubmitInput{CarrierID: c.ID, Type: typ, Number: num, Extra: extra, Plates: plates, ValidFrom: from, Expiry: exp, By: "carrier"}, file(), now)
 		must(t, err)
-		_, err = r.Decide(DecideInput{SubmissionID: s.ID, Action: ActVerify, By: "Ben", Number: num, Extra: extra, Plates: plates, Expiry: exp}, now)
+		_, err = r.Decide(DecideInput{SubmissionID: s.ID, Action: ActVerify, By: "Ben", Number: num, Extra: extra, Plates: plates, ValidFrom: from, Expiry: exp}, now)
 		must(t, err)
 	}
 	ok("ph-tin", "123 456 789 00000", "", nil, "")
@@ -460,5 +468,44 @@ func TestBoardWorstFirst(t *testing.T) {
 	}
 	if soon == nil || soon.Group != "in-insurance" || *soon.DaysLeft != 10 {
 		t.Fatalf("insurance expiring in 10 days must be flagged soon: %+v", soon)
+	}
+}
+
+// ---- Found in review ----
+
+// A renewal verified with no start date counted from the beginning of time,
+// so a trip across a one-day gap in insurance was cleared.
+func TestInsuranceNeedsValidFrom(t *testing.T) {
+	r, c := fleet(t, "2027-01-15")
+	s, err := r.Submit(SubmitInput{CarrierID: c.ID, Type: "in-insurance", Number: "POL-2", Plates: []string{"KA01AB1234"}, ValidFrom: "2027-01-17", Expiry: "2028-01-16", By: "carrier"}, file(), now)
+	must(t, err)
+	verify := DecideInput{SubmissionID: s.ID, Action: ActVerify, By: "Asha", Number: "POL-2", Plates: []string{"KA01AB1234"}, Expiry: "2028-01-16"}
+	if _, err := r.Decide(verify, now); err == nil || !strings.Contains(err.Error(), "valid-from date") {
+		t.Fatalf("insurance verified without its start date: %v", err)
+	}
+	verify.ValidFrom = "2027-01-17"
+	_, err = r.Decide(verify, now)
+	must(t, err)
+	v, _ := r.Check(c.ID, "KA01AB1234", "2027-01-14", "2027-01-18", today)
+	if v.Allowed || line(v, "in-insurance").CoveredThrough != "2027-01-15" {
+		t.Fatalf("no insurance on the 16th must block: %+v", v.Reasons)
+	}
+}
+
+// The verifier's reading wins, but a dispatcher must see it differs from the
+// carrier's own upload before tendering on it.
+func TestVerdictWarnsWhenReadingDiffersFromUpload(t *testing.T) {
+	r, c := fleet(t, "2027-01-11")
+	s, err := r.Submit(SubmitInput{CarrierID: c.ID, Type: "in-insurance", Number: "POL-2", Plates: []string{"KA01AB1234"}, ValidFrom: "2027-01-12", Expiry: "2027-01-15", By: "carrier"}, file(), now)
+	must(t, err)
+	_, err = r.Decide(DecideInput{SubmissionID: s.ID, Action: ActVerify, By: "Asha", Number: "POL-2", Plates: []string{"KA01AB1234"}, ValidFrom: "2027-01-12", Expiry: "2027-01-25"}, now)
+	must(t, err)
+	v, _ := r.Check(c.ID, "KA01AB1234", today, "2027-01-20", today)
+	w := strings.Join(v.Warnings, " | ")
+	if !v.Allowed || !strings.Contains(w, s.ID) || !strings.Contains(w, "expiry: uploaded 2027-01-15, verified 2027-01-25") {
+		t.Fatalf("allowed=%v warnings=%s", v.Allowed, w)
+	}
+	if strings.Contains(w, "S-0005") {
+		t.Fatal("a reading that matches its upload must not warn")
 	}
 }

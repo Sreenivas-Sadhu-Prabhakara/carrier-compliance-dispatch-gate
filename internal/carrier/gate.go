@@ -237,6 +237,19 @@ func (r *Register) Check(carrierID, plate, start, end, today string) (Verdict, e
 			v.Reasons = append(v.Reasons, fmt.Sprintf("%s (%s): %s", l.Label, subject, l.Detail))
 		}
 	}
+	// The verifier's reading wins, but a reading that differs from what the
+	// carrier itself uploaded is shown beside the verdict that relies on it.
+	for _, l := range v.Lines {
+		if l.State == LineOff {
+			continue
+		}
+		for _, id := range l.Using {
+			if _, d := r.State(id); d != nil && len(d.Mismatch) > 0 {
+				v.Warnings = append(v.Warnings, fmt.Sprintf("%s (%s) relies on %s, whose verified reading differs from the carrier's upload (%s): open the document and check it",
+					l.Label, l.Subject, id, strings.Join(d.Mismatch, "; ")))
+			}
+		}
+	}
 	if checked == 0 {
 		v.Reasons = append(v.Reasons, "every checklist line for "+c.Market.Label()+" is switched off in settings, so the gate would be checking nothing")
 	}

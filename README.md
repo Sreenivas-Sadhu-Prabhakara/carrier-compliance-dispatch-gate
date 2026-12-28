@@ -23,8 +23,9 @@ no outbound network calls.
   number, the valid-from date, the expiry date and the trucks it names. **The carrier's own typing is
   hidden until the verifier decides**, so the verifier reads the paper instead of agreeing with the form.
   Any difference is recorded beside the reading ("expiry: uploaded 2027-02-15, verified 2027-01-15").
-  A document can be rejected (with a reason the carrier sees) or later revoked. A misreading is corrected
-  by verifying again, and the new entry names the one it replaces.
+  A document can be rejected (with a reason the carrier sees) or later revoked. To correct a misreading,
+  revoke it and upload the document again (on the carrier's behalf if need be); the new upload goes
+  through review like any other. An insurance policy cannot be verified without its valid-from date.
 - **Dispatch gate.** For a carrier, a truck and the trip's first and last day, the gate checks every
   switched-on line. It refuses a load if any line is missing, awaiting review, rejected or revoked, or
   not covered on every day of the trip. It also refuses a suspended carrier. "Tender this load" checks
@@ -79,9 +80,10 @@ is your own choice, not a rule.
 1. **A document valid today that lapses mid-trip.** The gate needs verified cover on every day from the
    trip's first to its last day. A document is valid through its expiry date. Two documents join only if
    the second starts by the day after the first ends, so a renewal bought early does not cover days before
-   it starts.
+   it starts. The verifier must type an insurance policy's valid-from date; for other documents it is
+   optional, and a document with none is read as valid from before the trip.
 2. **Trusting the carrier's typing.** Only the verifier's reading counts. That reading is typed blind and
-   differences are recorded. Pending, rejected and revoked uploads never count.
+   differences are recorded, and shown as a warning on every verdict that relies on that document. Pending, rejected and revoked uploads never count.
 3. **No expiry recorded read as "never expires".** For any document that expires, the verifier must type
    the date or tick "no expiry date is printed". The tick is recorded as such.
 4. **One truck or carrier typed two ways.** Plates are matched with case, spaces and punctuation removed.

@@ -57,6 +57,9 @@ type DocType struct {
 	Label   string `json:"label"`
 	Scope   Scope  `json:"scope"`
 	Expires bool   `json:"expires"` // the verifier must read an expiry date off it
+	// The verifier must also type the start date: a policy bought after the
+	// last one lapsed covers no day before it starts.
+	FromRequired bool `json:"fromRequired,omitempty"`
 	// The document's own number, and an optional second identifier.
 	NumberLabel string `json:"numberLabel"`
 	NumberKind  IDKind `json:"numberKind"`
@@ -91,7 +94,7 @@ var docTypes = []DocType{
 	{Code: "in-rc", Market: India, Group: "in-rc", Label: "Registration certificate (RC)", Scope: ScopeVehicle, Expires: true,
 		NumberLabel: "Chassis number or RC serial",
 		Hint:        "Expiry is the registration validity printed on the RC. If none is printed, the verifier records that instead."},
-	{Code: "in-insurance", Market: India, Group: "in-insurance", Label: "Motor insurance policy", Scope: ScopeVehicle, Expires: true,
+	{Code: "in-insurance", Market: India, Group: "in-insurance", Label: "Motor insurance policy", Scope: ScopeVehicle, Expires: true, FromRequired: true,
 		NumberLabel: "Policy number",
 		Hint:        "Fill in valid from as well as expiry: a renewal bought early does not cover a trip before it starts."},
 	{Code: "in-permit", Market: India, Group: "in-permit", Label: "Goods carriage permit (state or national permit)", Scope: ScopeVehicle, Expires: true,
@@ -112,7 +115,7 @@ var docTypes = []DocType{
 	{Code: "ph-pa", Market: Philippines, Group: "ph-ltfrb", Label: "LTFRB Provisional Authority", Scope: ScopeVehicle, Expires: true,
 		NumberLabel: "Case number",
 		Hint:        "An older report says a truck's provisional authority runs one year (check current rules). The expiry date is read off the document, never computed."},
-	{Code: "ph-insurance", Market: Philippines, Group: "ph-insurance", Label: "Motor vehicle insurance policy", Scope: ScopeVehicle, Expires: true,
+	{Code: "ph-insurance", Market: Philippines, Group: "ph-insurance", Label: "Motor vehicle insurance policy", Scope: ScopeVehicle, Expires: true, FromRequired: true,
 		NumberLabel: "Policy or certificate of cover number",
 		Hint:        "Fill in valid from as well as expiry: a renewal bought early does not cover a trip before it starts."},
 }

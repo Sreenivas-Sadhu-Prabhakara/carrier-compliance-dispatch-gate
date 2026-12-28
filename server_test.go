@@ -181,8 +181,12 @@ func TestPortalFlowToTender(t *testing.T) {
 		if d.number != "" && strings.Contains(q, d.number) {
 			t.Fatalf("the queue leaks the uploaded number %s", d.number)
 		}
+		from := "" // an insurance policy's start date must be read off it
+		if d.typ == "in-insurance" {
+			from = "2026-07-01"
+		}
 		code, _, raw = s.do(t, jsonCall("POST", "/api/decision", map[string]any{"submissionId": subID, "action": "verify", "by": "Asha",
-			"number": d.number, "extra": d.extra, "expiry": d.exp, "plates": d.plates}))
+			"number": d.number, "extra": d.extra, "validFrom": from, "expiry": d.exp, "plates": d.plates}))
 		if code != 200 {
 			t.Fatal(raw)
 		}

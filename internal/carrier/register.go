@@ -598,6 +598,9 @@ func (r *Register) Decide(in DecideInput, now time.Time) (Decision, error) {
 		} else if d.Expiry != "" || in.NoExpiry {
 			return Decision{}, errorf("a %s has no expiry date in this tool: leave it empty", t.Label)
 		}
+		if t.FromRequired && d.ValidFrom == "" {
+			return Decision{}, errorf("type the valid-from date printed on the %s: a policy covers no day before it starts", strings.ToLower(t.Label))
+		}
 		if d.Expiry != "" && d.ValidFrom != "" && d.Expiry < d.ValidFrom {
 			return Decision{}, errorf("the expiry date %s is before the valid-from date %s", d.Expiry, d.ValidFrom)
 		}

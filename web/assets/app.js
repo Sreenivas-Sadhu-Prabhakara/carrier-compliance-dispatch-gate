@@ -42,7 +42,7 @@
   }
   function warnList(ws) {
     if (!ws || !ws.length) return "";
-    return '<div class="warns"><strong>Look-alikes to check</strong><ul>' + ws.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul></div>";
+    return '<div class="warns"><strong>Check before tendering</strong><ul>' + ws.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul></div>";
   }
   function when(t) { return t ? String(t).replace("T", " ").slice(0, 16) : ""; }
 
@@ -280,7 +280,7 @@
         (t.hint ? '<p class="hint">' + esc(t.hint) + "</p>" : "") +
         '<div class="row2"><div class="field"><label for="q-n-' + id + '">' + esc(t.numberLabel) + ' <span class="hint">as on the document</span></label><div class="inp"><input type="text" id="q-n-' + id + '" maxlength="120"></div></div>' +
         (t.extraLabel ? '<div class="field"><label for="q-x-' + id + '">' + esc(t.extraLabel) + '</label><div class="inp"><input type="text" id="q-x-' + id + '" maxlength="120"></div></div>' : "") + "</div>" +
-        (t.expires ? '<div class="row2"><div class="field"><label for="q-f-' + id + '">Valid from <span class="hint">if printed</span></label><div class="inp"><input type="date" id="q-f-' + id + '"></div></div>' +
+        (t.expires ? '<div class="row2"><div class="field"><label for="q-f-' + id + '">Valid from <span class="hint">' + (t.fromRequired ? "required" : "if printed") + '</span></label><div class="inp"><input type="date" id="q-f-' + id + '"></div></div>' +
           '<div class="field"><label for="q-e-' + id + '">Expiry date <span class="hint">as printed</span></label><div class="inp"><input type="date" id="q-e-' + id + '"></div></div></div>' +
           '<label class="check"><input type="checkbox" id="q-ne-' + id + '"> No expiry date is printed on this document</label>' : "") +
         (s.plates.length ? '<fieldset class="plates"><legend>Tick each vehicle the document names</legend>' + s.plates.map(function (pl) {
