@@ -123,3 +123,4 @@ table.stack tr.green td:first-child { box-shadow: inset 3px 0 0 var(--ok); }
   .tabs, .siteline, #flash, .btnrow, .hero, form { display: none; }
   .panel[hidden] { display: none; }
 }
+.foot p { margin: 0; }
