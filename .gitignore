@@ -1,0 +1,19 @@
+# the built binary
+/carrier-compliance-dispatch-gate
+/carrier-compliance-dispatch-gate.exe
+
+# the register and uploaded documents: carriers' PAN, TIN and bank details, never commit them
+*-data.json
+*-data.json.tmp-*
+*-data.json.files/
+tender-log.csv
+
+# local scratch
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

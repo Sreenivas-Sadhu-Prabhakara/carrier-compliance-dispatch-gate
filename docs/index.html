@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Carrier Compliance &amp; Dispatch Gate · Open MSME</title>
+<meta name="description" content="A free, self-hosted carrier document portal and dispatch gate for 3PLs and shippers in India and the Philippines: carriers upload their RC, insurance, permit or LTFRB franchise, LTO registration and tax IDs, staff verify each one, and no load is tendered to a truck whose verified papers do not cover every day of the trip.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Dispatch Gate <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Logistics · India and the Philippines</p>
+    <h1>Carrier compliance and dispatch gate</h1>
+    <p class="lede">A 3PL onboards dozens of small carriers, and each one's RC, insurance, permit, franchise and tax papers come in by WhatsApp, email and photocopy. An expired policy slips through and a truck goes out uninsured on your load. This tool gives each carrier its own upload link, has your staff verify each document by reading it, and refuses to tender a load unless the truck's verified papers cover every day of the trip.</p>
+    <div class="who">
+      <span class="pill">3PLs, brokers and shippers with a carrier panel</span>
+      <span class="pill reg">MV Act 1988 · GST · PAN · LTO · LTFRB · BIR TIN</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Carrier self-upload</h3><p>Each carrier gets a secret link. It adds its trucks and uploads a photo or PDF of each document. A new link stops the old one.</p></div>
+      <div class="feat"><h3>Blind verification</h3><p>The verifier types the number and dates off the document without seeing what the carrier typed. Differences are recorded side by side.</p></div>
+      <div class="feat"><h3>Expiry board</h3><p>Every checklist line for every carrier and truck: failing first, then soonest to expire, with days left.</p></div>
+      <div class="feat"><h3>Dispatch gate</h3><p>No load goes to a truck unless every required document is verified and covers the whole trip. Every attempt is logged with its verdict.</p></div>
+    </div>
+
+    <h2>The checklist</h2>
+    <p><strong>India:</strong> PAN; GST registration or the carrier's own declaration of non-registration; bank proof (account number and IFSC). For each truck: registration certificate (Motor Vehicles Act 1988, s.39), motor insurance (s.146) and a goods carriage permit (s.66).</p>
+    <p><strong>Philippines:</strong> BIR Certificate of Registration (TIN); bank proof. For each truck: LTO Certificate of Registration with the latest Official Receipt, motor vehicle insurance, and either an LTFRB Certificate of Public Convenience or an unexpired Provisional Authority.</p>
+    <p>The tool never works out how long a document lasts. Validity periods for truck franchises, provisional authorities, Indian permits and insurance terms were not confirmed for this tool, so the verifier reads every expiry date off the document. Lines you do not need can be switched off. Every change is logged, and a switched-off line still shows on each verdict as "not checked".</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>On 29 December 2026 an Indian carrier uploads six documents through its link for one truck, KA01AB1234. Its insurance upload says the policy expires on 15 February 2027. The verifier opens the PDF and reads <strong>15 January 2027</strong>. The tool records that reading and shows <code>expiry: uploaded 2027-02-15, verified 2027-01-15</code>.</p>
+    <ul>
+      <li>A trip from 10 to 16 January 2027 is <strong>blocked</strong>: insurance cover ends on 15 January, one day before the trip's last day. The attempt is logged as blocked.</li>
+      <li>A trip from 10 to 15 January 2027 is <strong>clear to tender</strong>, because a document is valid through its expiry date. The insurance line is flagged "expires soon": from 29 December to 15 January is 2 + 15 = <strong>17 days</strong>, inside the default 30-day warning window.</li>
+      <li>On the expiry board, a permit valid through 31 March 2028 shows <strong>458 days</strong> left: 2 days to the year end, then 31 + 29 + 31 days of 2028 (a leap year) to the end of March, plus 365.</li>
+    </ul>
+    <p>Had the carrier's own date been trusted, the 10 to 16 January trip would have gone out on a lapsed policy.</p>
+
+    <h2>How to run it</h2>
+    <ol class="steps">
+      <li>Install Go 1.25 or later.</li>
+      <li>Build: <code>go build .</code> in the cloned folder.</li>
+      <li>Run: <code>./carrier-compliance-dispatch-gate -addr 127.0.0.1:8080</code> and open <code>http://127.0.0.1:8080</code>.</li>
+      <li>So that carriers' phones on your own Wi-Fi can upload, start it with <code>-addr 0.0.0.0:8080</code> and send each link with this computer's network address in place of 127.0.0.1. The staff console still answers only on this computer.</li>
+    </ol>
+<pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/carrier-compliance-dispatch-gate
+cd carrier-compliance-dispatch-gate
+go build . &amp;&amp; ./carrier-compliance-dispatch-gate -addr 127.0.0.1:8080</code></pre>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It checks the documents you hold and have verified. It does not look anything up with VAHAN, GSTN, the Income Tax Department, BIR, LTO, LTFRB, an insurer or a bank. A well-formed number can still be cancelled.</li>
+      <li>It does not make anyone compliant or a load lawful. It does not cover driver licences, fitness, PUC or e-way bills.</li>
+      <li>It cannot reach carriers over the internet and sends no messages; you pass each link on yourself.</li>
+      <li>The register is append-only, but it is not hash-chained. Anyone who can edit the data file can change it.</li>
+    </ul>
+    <p>Keeping your own fleet's papers? Use the <a href="https://sreenivas-sadhu-prabhakara.github.io/fleet-doc-expiry-vault/">Fleet Document Expiry Vault</a>.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licence.</span>
+    <span><a href="https://github.com/sreenivas-sadhu-prabhakara/carrier-compliance-dispatch-gate">Source code</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Carrier Compliance &amp; Dispatch Gate · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Dispatch Gate <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Logistics · India and the Philippines</p>
+    <h1>Carrier compliance and dispatch gate</h1>
+    <p class="lede">Carriers upload their own documents through a private link. You verify each one by reading it. The gate refuses a load to any carrier or truck whose verified documents do not cover every day of the trip.</p>
+    <div class="who">
+      <span class="pill">3PLs, brokers and shippers with a carrier panel</span>
+      <span class="pill reg">RC · insurance · permit · PAN/GSTIN (IN) · LTO · LTFRB · TIN (PH)</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="me">Your name <span class="hint">recorded with every verification and tender</span></label>
+      <div class="inp"><input type="text" id="me" autocomplete="name" placeholder="Your name"></div>
+    </div>
+    <p class="today" id="today-line"></p>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="gate" aria-pressed="true">Dispatch gate</button>
+    <button type="button" data-tab="carriers" aria-pressed="false">Carriers</button>
+    <button type="button" data-tab="queue" aria-pressed="false">Review queue <span id="queue-count"></span></button>
+    <button type="button" data-tab="board" aria-pressed="false">Expiry board</button>
+    <button type="button" data-tab="log" aria-pressed="false">Tender log</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Checklist &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── gate ───────── -->
+  <section class="card panel" id="panel-gate">
+    <h2>Can this load go to this carrier and truck?</h2>
+    <form id="gate-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="g-carrier">Carrier</label>
+          <select id="g-carrier" required><option value="">Choose a carrier</option></select>
+        </div>
+        <div class="field">
+          <label for="g-plate">Truck <span class="hint">from the carrier's own vehicle list</span></label>
+          <select id="g-plate" required><option value="">Choose a carrier first</option></select>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="g-start">First day of the trip</label>
+          <div class="inp"><input type="date" id="g-start" required></div>
+        </div>
+        <div class="field">
+          <label for="g-end">Last day of the trip <span class="hint">including the return</span></label>
+          <div class="inp"><input type="date" id="g-end" required></div>
+        </div>
+        <div class="field">
+          <label for="g-load">Load reference</label>
+          <div class="inp"><input type="text" id="g-load" maxlength="60" placeholder="LR or booking number"></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" type="submit">Check only</button>
+        <button class="btn primary" type="button" id="g-tender">Tender this load</button>
+      </div>
+    </form>
+    <div id="gate-result"></div>
+    <p class="note">Every switched-on checklist line must be covered by a verified document on every day from the first to the last day of the trip; a document is valid through its expiry date. Uploads not yet verified never count, and neither does the carrier's own typing of a date: only what the verifier read off the document. "Tender this load" checks again and records the attempt in the tender log, blocked or not. This tool does not make a carrier compliant or a load lawful; it checks the documents you hold.</p>
+  </section>
+
+  <!-- ───────── carriers ───────── -->
+  <section class="card panel" id="panel-carriers" hidden>
+    <h2>Carriers</h2>
+    <div id="carrier-list"></div>
+    <p class="empty" id="carrier-empty" hidden>No carriers yet. Add the first one below and send it its upload link.</p>
+
+    <div id="carrier-detail" hidden></div>
+
+    <h3 class="sub">Add a carrier</h3>
+    <form id="add-form" autocomplete="off">
+      <div class="row3">
+        <div class="field">
+          <label for="a-name">Carrier's business name</label>
+          <div class="inp"><input type="text" id="a-name" maxlength="120" required placeholder="As on its PAN or TIN"></div>
+        </div>
+        <div class="field">
+          <label for="a-market">Market</label>
+          <select id="a-market" required>
+            <option value="">Choose</option>
+            <option value="IN">India</option>
+            <option value="PH">Philippines</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="a-contact">Contact <span class="hint">phone or email</span></label>
+          <div class="inp"><input type="text" id="a-contact" maxlength="200" placeholder="Phone or email"></div>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="a-similar"> Add anyway if a carrier with a similar name exists</label>
+      <div class="btnrow"><button class="btn primary" type="submit">Add carrier and make its link</button></div>
+    </form>
+    <div id="link-box" hidden></div>
+  </section>
+
+  <!-- ───────── queue ───────── -->
+  <section class="card panel" id="panel-queue" hidden>
+    <h2>Documents waiting for review</h2>
+    <p class="hint">Open each document and type what it says. The carrier's own typing is hidden until you decide, so that you read the paper rather than agree with the form. Any difference is recorded beside your reading.</p>
+    <div id="queue-list"></div>
+    <p class="empty" id="queue-empty" hidden>Nothing is waiting for review.</p>
+  </section>
+
+  <!-- ───────── board ───────── -->
+  <section class="card panel" id="panel-board" hidden>
+    <h2>Expiry board, worst first</h2>
+    <div class="counts" id="board-counts"></div>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="board-table">
+        <thead><tr><th>Status</th><th>Carrier</th><th>Document</th><th>For</th><th>Verified through</th><th class="num">Days left</th><th>Detail</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="board-empty" hidden>Nothing to show yet: add a carrier and its vehicles.</p>
+    <p class="note">Judged for today only. A line flags "expires soon" inside your warning window of <span id="warn-text"></span> days, your own setting under Checklist &amp; settings. For a Philippine LTO registration, renewal needs an emission test (PETC) or a PMVIC inspection first.</p>
+  </section>
+
+  <!-- ───────── log ───────── -->
+  <section class="card panel" id="panel-log" hidden>
+    <h2>Tender log</h2>
+    <p class="hint">Every tender attempt, newest first, with the verdict as it stood when it was recorded. Nothing here can be edited or deleted.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/tenders.csv" download>Download as CSV</a>
+      <button class="btn ghost" type="button" id="log-print">Print</button>
+    </div>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown stack" id="log-table">
+        <thead><tr><th>Tender</th><th>Recorded</th><th>Load</th><th>Carrier</th><th>Truck</th><th>Trip</th><th>Result</th><th>Reasons</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="log-empty" hidden>No tenders recorded yet.</p>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Checklist and settings</h2>
+    <p class="hint">Every line is required unless you switch it off. A switched-off line is still shown on every verdict as "not checked", with what it would have said. Each change is logged below with your name.</p>
+    <div id="req-list"></div>
+    <h3 class="sub">Warning window</h3>
+    <form id="warn-form" class="row2">
+      <div class="field">
+        <label for="warn-days">Flag a document this many days before it expires <span class="hint">your choice, not a rule</span></label>
+        <div class="inp"><input type="number" id="warn-days" min="1" max="365" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="field end"><button class="btn ghost" type="submit">Save</button></div>
+    </form>
+    <h3 class="sub">Where your data is</h3>
+    <p class="hint" id="where"></p>
+    <h3 class="sub">Change log</h3>
+    <div id="change-log"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a>. MIT licence. Nothing leaves this computer.</span>
+    <span>Track your own fleet's papers with the <a href="https://sreenivas-sadhu-prabhakara.github.io/fleet-doc-expiry-vault/">Fleet Document Expiry Vault</a>.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
